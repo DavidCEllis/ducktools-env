@@ -40,37 +40,8 @@ _laz = LazyImporter(
 )
 
 
-class FixedArgumentParser(argparse.ArgumentParser):
-    """
-    The builtin argument parser uses shutil to figure out the terminal width
-    to display help info. This one replaces the function that calls help info
-    and plugs in a value for width.
-
-    This prevents the unnecessary import.
-    """
-    def _get_formatter(self, file=None):
-        # Calculate width
-        try:
-            columns = int(os.environ['COLUMNS'])
-        except (KeyError, ValueError):
-            try:
-                size = os.get_terminal_size()
-            except (AttributeError, ValueError, OSError):
-                # get_terminal_size unsupported
-                columns = 80
-            else:
-                columns = size.columns
-
-        # noinspection PyArgumentList
-        formatter = self.formatter_class(prog=self.prog, width=columns-2)
-        if sys.version_info >= (3, 15):
-            formatter._set_color(self.color, file=file)
-
-        return formatter
-
-
-def get_parser(prog, exit_on_error=True) -> FixedArgumentParser:
-    parser = FixedArgumentParser(
+def get_parser(prog, exit_on_error=True) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
         prog=prog,
         description="Script runner and bundler for scripts with inline dependencies",
         exit_on_error=exit_on_error,
