@@ -1,18 +1,18 @@
 # ducktools.env
 # MIT License
-# 
+#
 # Copyright (c) 2024 David C Ellis
-# 
+#
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
 # in the Software without restriction, including without limitation the rights
 # to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 # copies of the Software, and to permit persons to whom the Software is
 # furnished to do so, subject to the following conditions:
-# 
+#
 # The above copyright notice and this permission notice shall be included in all
 # copies or substantial portions of the Software.
-# 
+#
 # THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 # IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 # FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -40,33 +40,8 @@ _laz = LazyImporter(
 )
 
 
-class FixedArgumentParser(argparse.ArgumentParser):
-    """
-    The builtin argument parser uses shutil to figure out the terminal width
-    to display help info. This one replaces the function that calls help info
-    and plugs in a value for width.
-
-    This prevents the unnecessary import.
-    """
-    def _get_formatter(self):
-        # Calculate width
-        try:
-            columns = int(os.environ['COLUMNS'])
-        except (KeyError, ValueError):
-            try:
-                size = os.get_terminal_size()
-            except (AttributeError, ValueError, OSError):
-                # get_terminal_size unsupported
-                columns = 80
-            else:
-                columns = size.columns
-
-        # noinspection PyArgumentList
-        return self.formatter_class(prog=self.prog, width=columns-2)
-
-
-def get_parser(prog, exit_on_error=True) -> FixedArgumentParser:
-    parser = FixedArgumentParser(
+def get_parser(prog, exit_on_error=True) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
         prog=prog,
         description="Script runner and bundler for scripts with inline dependencies",
         exit_on_error=exit_on_error,
